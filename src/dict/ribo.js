@@ -1,0 +1,23 @@
+import C from './common.js';
+export default {
+  '鉀通道': 'K⁺ channel', 'Top7 設計摺疊': 'Top7 designed fold', '螺旋束設計': 'Helix bundle design', '拓撲與速度': 'Topology & speed',
+  '抗體與抗原': 'Antibody & antigen', '分子伴護蛋白': 'Chaperonin', '螢光蛋白': 'Fluorescent proteins',
+  ...C,
+  '核糖體 3D': 'Ribosome 3D', '正在載入 14 萬個原子的核糖體…': 'Loading a ribosome of 140,000 atoms…', '核糖體：造蛋白質的 RNA 機器': 'The ribosome: an RNA machine that makes proteins',
+  '大腸桿菌 70S · PDB 7K00（冷凍電鏡 1.98 Å）· 含 mRNA 與 A／P 位 tRNA': 'E. coli 70S · PDB 7K00 (cryo-EM, 1.98 Å) · with mRNA and A-/P-site tRNA',
+  '轉譯循環（示意）': 'Translation cycle (schematic)', '播放循環': 'Play cycle',
+  'A→P 的移位用晶體裡兩條 tRNA 的實際位置推算（旋轉 39°、平移約 30 Å）；P→E 沿用同一個運動、E 位姿態是推估。': 'The A→P translocation is derived from the actual positions of the two tRNAs in the crystal (rotation 39°, shift about 30 Å); P→E reuses the same motion, and the E-site pose is an estimate.',
+  'tRNA 帶著胺基酸進入 A 位': 'tRNA carrying an amino acid enters the A site', '肽鍵形成：鏈轉到 A 位 tRNA 上': 'Peptide bond forms: the chain moves onto the A-site tRNA',
+  '移位：tRNA A→P、P→E，mRNA 前進 3 個核苷酸': 'Translocation: tRNA A→P and P→E, mRNA advances 3 nucleotides', 'E 位 tRNA 離開': 'E-site tRNA leaves',
+  '晶體中的狀態：A 位與 P 位各有一條 tRNA': 'State in the crystal: one tRNA each in the A and P sites',
+  '數字': 'Numbers', '組成': 'Composition', '核糖體蛋白': 'Ribosomal protein', '重原子': 'Heavy atoms', '質量（按殘基估算）': 'Mass (estimated)',
+  '催化中心最近的蛋白': 'Nearest protein to PTC', 'tRNA 反密碼子→CCA 末端': 'tRNA anticodon→CCA',
+  '表示法與著色': 'Representation & colour', '卡通': 'Cartoon', '卡通＋玻璃表面': 'Cartoon + glass surface', '實心表面': 'Solid surface', '分子種類': 'Molecule type', 'RNA vs 蛋白質': 'RNA vs protein', '鹼基': 'Base',
+  '自動旋轉': 'Auto-rotate', '資料與方法': 'Data and methods',
+  '結構：7K00（Watson 等 2020），大腸桿菌 70S 核糖體，含 16S／23S／5S rRNA、49 個核糖體蛋白、mRNA、A 位 tRNA-Val 與 P 位 tRNA-fMet；E 位 tRNA 只解出 2 個核苷酸，未顯示。': 'Structure: 7K00 (Watson et al. 2020), E. coli 70S ribosome with 16S/23S/5S rRNA, 49 ribosomal proteins, mRNA, A-site tRNA-Val and P-site tRNA-fMet; the E-site tRNA is resolved for only 2 nucleotides and is not shown.',
+  '卡通由真實座標生成：RNA 以磷原子骨架管加鹼基板、蛋白以 DSSP 二級結構帶狀；表面為 2.4 Å 網格高斯表面，依局部 RNA／蛋白比例著色。質量以殘基數 × 平均殘基質量估算。轉譯循環、次單元分開都是示意動畫。': 'The cartoon is generated from real coordinates: RNA as a phosphorus-backbone tube with base plates, proteins as DSSP secondary-structure ribbons; the surface is a Gaussian surface on a 2.4 Å grid, coloured by the local RNA/protein ratio. Mass is estimated as residue count × average residue mass. The translation cycle and the subunit separation are schematic animations.',
+  '扣合': 'Joined', '分開': 'Separate', '核糖體 3D 檢視器': 'Ribosome 3D viewer', '設定': 'Settings', '分開次單元': 'Separate the subunits',
+  '30S 蛋白質': '30S proteins', '50S 蛋白質': '50S proteins', 'A 位 tRNA': 'A-site tRNA', 'P 位 tRNA': 'P-site tRNA',
+  '肽基轉移中心（23S A2451）': 'Peptidyl transferase centre (23S A2451)', '解碼中心（16S A1492/A1493）': 'Decoding centre (16S A1492/A1493)',
+  '30S 小次單元': '30S small subunit', '50S 大次單元': '50S large subunit', '兩個次單元扣在一起': 'The two subunits joined together',
+};

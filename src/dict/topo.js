@@ -1,0 +1,14 @@
+import C from './common.js';
+import DR from './drug.js';
+export default {
+  ...DR, ...C,
+  '拓撲與摺疊速度 3D': 'Topology and Folding Speed 3D', '蛋白質接觸 3D 檢視器': 'Protein contacts 3D viewer', '正在載入 7 個蛋白與摺疊模擬…': 'Loading 7 proteins and folding simulations…',
+  '拓撲決定摺疊速度？': 'Does topology set folding speed?', '7 個小蛋白：天然接觸在序列上隔得多遠，和它們摺得多快': '7 small proteins: how far apart in sequence their native contacts are, and how fast they fold',
+  'Gō 模擬：摺疊速度 ln(1/τ)': 'Gō simulation: folding speed ln(1/τ)', 'x＝接觸序 RCO': 'x = contact order RCO', 'x＝鏈長 L': 'x = chain length L',
+  '數值與圖表': 'Numbers and charts', '這個蛋白': 'This protein', '殘基數／天然接觸': 'Residues / native contacts', '相對接觸序 RCO': 'Relative contact order RCO', '模型摺疊溫度 Tf': 'Model folding temperature Tf',
+  '模擬摺疊時間（中位數）': 'Simulated folding time (median)', '實驗摺疊速率 ln k': 'Experimental folding rate ln k', '實驗：ln k 對 RCO': 'Experiment: ln k vs RCO', 'Gō 模擬：ln(1/τ) 對 RCO': 'Gō simulation: ln(1/τ) vs RCO',
+  '接觸圖（顏色＝序列距離）': 'Contact map (colour = sequence separation)', '天然接觸線': 'Native contact lines', '重設視角': 'Reset view', '全部接觸': 'All contacts', '播放門檻掃描': 'Play threshold sweep', '序列距離門檻': 'Sequence-separation threshold',
+  '結構：1ENH、2CI2、1SRL（NMR）、1PGB、1UBQ、2A3D（NMR）、1QYS。相對接觸序依 Plaxco、Simons 與 Baker 1998 的定義：重原子相距 6 Å 內的所有原子對，取其殘基序號差的平均再除以鏈長（用這個定義，泛素得 15.1%，與原文相同）。': 'Structures: 1ENH, 2CI2, 1SRL (NMR), 1PGB, 1UBQ, 2A3D (NMR), 1QYS. Relative contact order follows Plaxco, Simons & Baker 1998: over all heavy-atom pairs within 6 Å, the mean residue-number separation divided by chain length (with this definition ubiquitin gives 15.1%, as in the original paper).',
+  '模擬：每個蛋白用同一個 Cα Gō 模型（Clementi–Nymeyer–Onuchic 2000），先以溫度掃描找出各自的摺疊溫度 Tf，再在 T = 0.90 Tf 由高溫變性態出發做 10 次獨立摺疊，記錄平滑後 Q 第一次達到 0.75 的時間（上限 1,200 萬步）。時間是約化單位 τ，不能直接換成秒；比較的是蛋白之間的相對快慢。': 'Simulation: every protein uses the same Cα Gō model (Clementi–Nymeyer–Onuchic 2000). A temperature scan first finds each folding temperature Tf; then 10 independent runs start from a high-temperature denatured state at T = 0.90 Tf, recording the first time the smoothed Q reaches 0.75 (cap 12 million steps). Time is in reduced units τ and cannot be converted to seconds; what is compared is the relative speed between proteins.',
+  '實驗值：CI2、src SH3、蛋白 G、泛素取自 Ivankov 等 2003 的彙整表；Engrailed 取自 Mayor 等 2000（25 °C）；α3D 取自 Zhu 等 2003（約 50 °C，溫度不同，只作參考）。Top7 是多相摺疊（Watters 等 2007），沒有單一速率，所以不放進實驗圖。7 個點的統計意義有限，相關係數只是描述。': 'Experimental values: CI2, src SH3, protein G and ubiquitin from the Ivankov et al. 2003 compilation; Engrailed from Mayor et al. 2000 (25 °C); α3D from Zhu et al. 2003 (about 50 °C — a different temperature, indicative only). Top7 folds in multiple phases (Watters et al. 2007) with no single rate, so it is left out of the experimental plot. Seven points carry limited statistical weight; the correlation coefficients are descriptive only.',
+};

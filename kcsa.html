@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鉀通道 KcsA 3D</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: same quiet lab instrument as the other exhibits — numbers first, one sentence of meaning.
+   IDEA: a lock and its key: a drug flies into the real crystal pocket and its contacts light up one by one.
+   PICTURE: glassy molecular surface over a cartoon protein, pocket side chains as sticks, a gold drug, bead-chains for each interaction.
+   COLOUR and TYPE: graphite-teal night / cool paper day; drug gold, H-bonds cyan, hydrophobic green, π amber, covalent magenta; IBM Plex Sans + Noto Sans TC.
+   LAYOUT: full-bleed stage, glass cards in the corners, docking reel at the bottom; stacks under 760px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#e6ecee,#0b1113);--scene:light-dark(#e6ecee,#0b1113);
+  --ink:light-dark(#13212a,#e2eaed);--muted:light-dark(#51636e,#8fa2ab);
+  --glass:light-dark(rgba(248,251,252,.76),rgba(14,22,26,.68));--line:light-dark(rgba(19,40,52,.13),rgba(190,225,240,.12));
+  --chip:light-dark(rgba(19,40,52,.06),rgba(190,225,240,.07));--on:light-dark(#13212a,#e2eaed);--onink:light-dark(#f3f7f8,#0b1113);
+  --q:#22aec6;--diff:#ff4fd8;--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans","Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100dvh}
+#stage{grid-area:1/1;position:relative;overflow:hidden;background:var(--scene)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% 46%,transparent 58%,light-dark(rgba(20,40,55,.13),rgba(0,0,0,.5)))}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;font-size:13px;font-weight:500;white-space:nowrap;padding:2px 8px;border-radius:999px;background:var(--glass);border:1px solid var(--line)}
+.lbl.ref{color:var(--q)}.lbl.cmp{color:var(--diff)}
+.lbl.base{font-size:20px;font-weight:600;color:var(--c);background:none;border:0;text-shadow:0 0 12px rgba(0,0,0,.6)}
+.lbl.tag{font-size:12px;padding:1px 7px}
+#tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--on);color:var(--onink);font-size:12.5px;padding:4px 10px;border-radius:999px;white-space:nowrap;z-index:4}
+#hud{grid-area:1/1;position:relative;pointer-events:none}
+#hud>*{pointer-events:auto}
+.card{position:absolute;background:var(--glass);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.head{top:16px;left:16px;width:min(420px,36vw)}
+.exhibits{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-bottom:8px}
+.exhibits a{color:var(--muted);text-decoration:none;padding:2px 0;border-bottom:1px solid transparent}
+.exhibits a:hover{color:var(--ink)}
+.exhibits a[aria-current=page]{color:var(--ink);border-bottom-color:var(--q)}
+h1{margin:0;font:600 28px/1.1 "IBM Plex Sans","Noto Sans TC",sans-serif;text-wrap:balance}
+.sub{margin:4px 0 10px;color:var(--muted);font-size:13px}
+#tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#tabs button{min-height:38px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-size:13.5px}
+#tabs button[aria-selected=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+#finding{border-top:1px solid var(--line);padding-top:10px;font-size:14px;line-height:1.6;color:var(--muted)}
+#finding b{color:var(--ink);font-weight:600}
+.ctrl{top:16px;right:16px;width:300px;max-height:calc(100% - 32px);overflow:auto;display:grid;gap:12px;padding:12px 14px}
+.ctrl h2{margin:0 0 6px;font-size:13px;font-weight:500;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:34px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-size:13px;line-height:1.2;display:inline-flex;gap:6px;align-items:baseline}
+.chips button small{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chips button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.chips button[aria-pressed=true] small{color:inherit;opacity:.75}
+.chips button:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:2px solid var(--q);outline-offset:2px}
+dl.kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}
+dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.big{font-size:22px;font-weight:600;color:var(--q)}
+#cmpName,#gName{font-size:14px;font-weight:500;margin-bottom:6px}
+#cp{display:grid;gap:4px;margin-top:8px}
+#cp div{display:grid;grid-template-columns:52px 1fr 34px;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+#cp b{display:block;height:8px;border-radius:4px;background:var(--diff);min-width:2px}
+#cp em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+#tree{width:100%;height:230px;display:block;overflow:visible}
+#tree .grid{stroke:var(--line);stroke-width:1}
+#tree .ax{font-size:10.5px;fill:var(--muted)}
+#tree .lab{font-size:11.5px;fill:var(--diff);font-weight:600}
+#tree circle.nt{fill:var(--diff);opacity:.85}#tree circle.aa{fill:var(--q);opacity:.85}#tree circle.on{stroke:var(--ink);stroke-width:1.5;opacity:1}
+.note{font-size:12.5px;color:var(--muted);line-height:1.55;margin:6px 0 0}
+#acc{font-size:40px;line-height:1;font-weight:600;color:var(--q);font-variant-numeric:tabular-nums}
+#cm{width:100%;aspect-ratio:1;display:block}
+#legend2{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted)}
+#legend2 i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:-1px}
+#toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:var(--on);color:var(--onink);padding:8px 14px;border-radius:999px;font-size:13px;z-index:5}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+.reel{background:var(--glass);border-top:1px solid var(--line);padding:10px max(16px,2vw) 12px;display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.reel .btn{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-size:13.5px}
+.reel .btn[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.iconbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--chip);cursor:pointer;display:grid;place-items:center;flex:none}
+#win{flex:1;min-width:160px;accent-color:var(--diff);min-height:32px}
+#winLbl{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.alignbox{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:stretch}
+#alignRows{display:grid;grid-auto-rows:1fr;font-size:10.5px;color:var(--muted);text-align:right;line-height:1}
+#alignRows span{display:flex;align-items:center;justify-content:flex-end;white-space:nowrap}
+#alignRows span.on{color:var(--diff);font-weight:600}
+#align{width:100%;height:150px;display:block;cursor:crosshair;border-radius:6px}
+.alegend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.alegend i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:4px;vertical-align:-1px}
+#thumbs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+#thumbs button{display:grid;gap:4px;justify-items:center;background:none;border:1px solid transparent;border-radius:10px;padding:6px;cursor:pointer;font-size:12px;color:var(--muted)}
+#thumbs button[aria-pressed=true]{border-color:var(--q);color:var(--ink)}
+#thumbs canvas{width:100%;max-width:96px;aspect-ratio:1;image-rendering:pixelated;border-radius:4px;background:var(--chip)}
+.howto{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
+@media (max-width:1100px){.head{width:min(360px,42vw)}h1{font-size:24px}.ctrl{width:270px}}
+@media (max-width:760px){
+  .app{display:block;height:auto}
+  #stage{height:56dvh;min-height:330px}
+  #hud{display:grid;gap:12px;padding:12px}
+  .card{position:static;width:auto;max-height:none}
+  .head{order:1}.ctrl{order:2}
+  h1{font-size:22px}
+  #thumbs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #align{height:130px}
+}
+
+
+#vName{font-size:15px;font-weight:600;margin-top:2px}
+#vLat{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+#legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin-top:6px}
+#legend i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:-1px}
+#cut,#prog{flex:1;min-width:140px;accent-color:var(--q);min-height:32px}
+#cutRow{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+#play{width:44px;height:44px;border-radius:50%;border:1px solid var(--on);background:var(--on);color:var(--onink);cursor:pointer;display:grid;place-items:center;flex:none}
+#play svg{width:18px;height:18px}
+#play[data-state=play] .pause,#play[data-state=pause] .playi{display:none}
+#progLbl{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+#dName{font-size:16px;font-weight:600;margin-top:2px}
+#dTarget{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+#dChips button{flex-direction:column;align-items:flex-start;gap:0;border-radius:12px;padding:6px 11px}
+#dChips button small{font-size:11px}
+table.it{width:100%;border-collapse:collapse;font-size:12.5px}
+table.it th{text-align:left;font-weight:500;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--line)}
+table.it td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+
+.ctrl{width:350px}
+.head{width:min(420px,32vw)}
+table.it td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.it tr:hover td{background:var(--chip)}
+table.it i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px}
+#pocketList{font-size:12.5px;color:var(--muted);line-height:1.6}
+#dock{flex:1;min-width:140px;accent-color:#f5b83d;min-height:32px}
+#dockLbl{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ilegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted)}
+.ilegend i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<main class="app">
+  <section id="stage" aria-label="KcsA 鉀通道 3D 檢視器">
+    <canvas id="gl" tabindex="0"></canvas>
+    <div class="vignette"></div>
+    <div id="labels"></div>
+    <div id="loading">正在載入 KcsA 鉀通道四聚體…</div>
+    <div id="toast" hidden></div>
+  </section>
+  <div id="hud">
+    <header class="card head">
+      <nav class="exhibits" aria-label="展覽館"><a href="index.html">泛素摺疊</a><a href="dna.html">DNA 物種差異</a><a href="virus.html">病毒衣殼</a><a href="drug.html">藥物與標靶</a><a href="nucleosome.html">核小體</a><a href="hemoglobin.html">血紅素</a><a href="ribosome.html">核糖體</a><a href="fp.html">螢光蛋白</a><a href="ab.html">抗體與抗原</a><a href="gr.html">分子伴護蛋白</a><a href="kcsa.html" aria-current="page">鉀通道</a><a href="top7.html">Top7 設計摺疊</a><a href="bundle.html">螺旋束設計</a><a href="topo.html">拓撲與速度</a></nav>
+      <h1>只放行鉀的窄門</h1>
+      <p class="sub">真實晶體結構裡，四條蛋白鏈的羰基氧如何在孔道中央排成一條給鉀離子的軌道</p>
+      <div class="chips" id="dChips" style="margin-bottom:10px"></div>
+      <div id="dName"></div><div id="dTarget"></div>
+      <div id="finding" aria-live="polite"></div>
+    </header>
+    <section class="card ctrl" aria-label="設定與交互作用">
+      <div>
+        <h2>通道（由晶體座標算出）</h2>
+        <dl class="kv">
+          <dt>蛋白鏈／重原子</dt><dd id="sCh"></dd>
+          <dt>四聚體寬度／孔道長</dt><dd id="sDim"></dd>
+          <dt>最窄處孔道半徑</dt><dd class="big" id="sMin"></dd>
+          <dt>中央空腔最大半徑</dt><dd id="sCav"></dd>
+          <dt>濾器序列（第 75–79 殘基）</dt><dd id="sSeq"></dd>
+          <dt>K⁺ 離子數</dt><dd id="sIon"></dd>
+        </dl>
+        <div class="ilegend" style="margin-top:8px"><span><i style="--c:#ffd24a"></i>選擇性濾器</span><span><i style="--c:#b56cf0"></i>K⁺</span><span><i style="--c:#5fe1ff"></i>配位</span><span><i style="--c:#ff4fd8"></i>探針球</span></div>
+      </div>
+      <div>
+        <div style="max-height:150px;overflow:auto"><table class="it" id="iTable"></table></div>
+        <p class="note">每個 K⁺ 周圍 3.4 Å 內的氧原子。解析度只有 3.2 Å，距離的誤差約 ±0.3 Å。</p>
+      </div>
+      <div>
+        <h2>孔道半徑沿軸的變化</h2>
+        <canvas id="prof" width="300" height="200" style="width:100%;height:200px;display:block"></canvas>
+        <p class="note" id="cpNote"></p>
+      </div>
+      <div>
+        <h2>顯示</h2>
+        <div class="chips" id="surfChips"><button type="button" data-v="glass">玻璃表面</button><button type="button" data-v="solid">實心表面</button><button type="button" data-v="off">無表面</button></div>
+        <div class="chips" style="margin-top:6px"><button type="button" id="ribBtn">卡通主鏈</button><button type="button" id="pkBtn">濾器與閘門側鏈</button><button type="button" id="intBtn">K⁺ 配位</button><button type="button" id="probeBtn">探針球</button></div>
+        <div id="cutRow" style="margin-top:8px"><span>剖面</span><input id="cut" type="range" min="-0.4" max="2.5" step="0.01" value="0" aria-label="剖面位置"></div>
+        <p class="note">預設從孔道軸把前半切掉，看得到孔道；往右拖可把它補回來（剖面永遠面向你）。</p>
+        <div class="chips" style="margin-top:6px"><button type="button" id="pocketBtn">對準選擇性濾器</button><button type="button" id="wholeBtn">看整個蛋白</button><button type="button" id="rot">自動旋轉</button></div>
+      </div>
+      <div>
+        <h2>畫質</h2>
+        <div class="chips" id="qChips"><button type="button" data-v="fast">流暢</button><button type="button" data-v="high">精細</button><button type="button" data-v="ultra">極致</button></div>
+      </div>
+      <details>
+        <summary style="cursor:pointer;font-size:13px;color:var(--muted)">資料與方法</summary>
+        <p class="note">晶體結構：1BL8（Streptomyces lividans KcsA 鉀通道，3.2 Å，Doyle 等 1998）。四條鏈（A–D，第 23–119 殘基）各貢獻一段跨膜螺旋與一段濾器序列 T75–V76–G77–Y78–G79；結構裡解出 3 個 K⁺。</p>
+        <p class="note">四重對稱軸取四條鏈 Cα 重心所在平面的法線（三個 K⁺ 離軸只有 0.03–0.13 Å，證實它是孔道軸）。孔道半徑採 HOLE 式的簡化算法：沿軸每 0.5 Å 一層，在離軸 3 Å 的圓盤內找「不與任何原子范德華球重疊」的最大球，其半徑即孔道半徑；探針球就是這個最大球。配位＝K⁺ 3.4 Å 內的氧。表面為高斯分子表面，依 Kyte–Doolittle 疏水度著色。K⁺／Na⁺ 的選擇性討論是文獻解釋，不是本頁算出來的。</p>
+      </details>
+    </section>
+  </div>
+  <footer class="reel">
+    <div class="row">
+      <button id="play" type="button" aria-label="播放掃描" data-state="pause">
+        <svg class="playi" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>
+        <svg class="pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>
+      </button>
+      <button type="button" class="btn" id="redock">重新掃描</button>
+      <input id="dock" type="range" min="0" max="1000" step="1" value="0" aria-label="探針位置">
+      <span id="dockLbl"></span>
+    </div>
+  </footer>
+</main>
+<script type="module" src="kcsa.js"></script>
+</body>
+</html>

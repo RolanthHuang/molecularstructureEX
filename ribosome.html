@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>核糖體 3D</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: same quiet lab instrument as the other exhibits — numbers first, one sentence of meaning.
+   IDEA: the factory floor of the cell: a 2.3-MDa RNA machine reading mRNA while tRNAs step through it.
+   PICTURE: the full E. coli 70S (7K00) in cartoon and glass surfaces, subunits that pull apart, tRNAs that translocate A→P→E.
+   COLOUR and TYPE: graphite-teal night / cool paper day; 16S teal, 23S blue, 5S violet, proteins amber/orange, A-tRNA green, P-tRNA magenta, mRNA white; IBM Plex Sans + Noto Sans TC.
+   LAYOUT: full-bleed stage, glass cards in the corners, a subunit-split reel at the bottom; stacks under 760px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#e6ecee,#0b1113);--scene:light-dark(#e6ecee,#0b1113);
+  --ink:light-dark(#13212a,#e2eaed);--muted:light-dark(#51636e,#8fa2ab);
+  --glass:light-dark(rgba(248,251,252,.76),rgba(14,22,26,.68));--line:light-dark(rgba(19,40,52,.13),rgba(190,225,240,.12));
+  --chip:light-dark(rgba(19,40,52,.06),rgba(190,225,240,.07));--on:light-dark(#13212a,#e2eaed);--onink:light-dark(#f3f7f8,#0b1113);
+  --q:#22aec6;--diff:#ff4fd8;--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans","Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100dvh}
+#stage{grid-area:1/1;position:relative;overflow:hidden;background:var(--scene)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% 46%,transparent 58%,light-dark(rgba(20,40,55,.13),rgba(0,0,0,.5)))}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;font-size:13px;font-weight:500;white-space:nowrap;padding:2px 8px;border-radius:999px;background:var(--glass);border:1px solid var(--line)}
+.lbl.ref{color:var(--q)}.lbl.cmp{color:var(--diff)}
+.lbl.base{font-size:20px;font-weight:600;color:var(--c);background:none;border:0;text-shadow:0 0 12px rgba(0,0,0,.6)}
+.lbl.tag{font-size:12px;padding:1px 7px}
+#tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--on);color:var(--onink);font-size:12.5px;padding:4px 10px;border-radius:999px;white-space:nowrap;z-index:4}
+#hud{grid-area:1/1;position:relative;pointer-events:none}
+#hud>*{pointer-events:auto}
+.card{position:absolute;background:var(--glass);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.head{top:16px;left:16px;width:min(420px,36vw)}
+.exhibits{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-bottom:8px}
+.exhibits a{color:var(--muted);text-decoration:none;padding:2px 0;border-bottom:1px solid transparent}
+.exhibits a:hover{color:var(--ink)}
+.exhibits a[aria-current=page]{color:var(--ink);border-bottom-color:var(--q)}
+h1{margin:0;font:600 28px/1.1 "IBM Plex Sans","Noto Sans TC",sans-serif;text-wrap:balance}
+.sub{margin:4px 0 10px;color:var(--muted);font-size:13px}
+#tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#tabs button{min-height:38px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-size:13.5px}
+#tabs button[aria-selected=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+#finding{border-top:1px solid var(--line);padding-top:10px;font-size:14px;line-height:1.6;color:var(--muted)}
+#finding b{color:var(--ink);font-weight:600}
+.ctrl{top:16px;right:16px;width:300px;max-height:calc(100% - 32px);overflow:auto;display:grid;gap:12px;padding:12px 14px}
+.ctrl h2{margin:0 0 6px;font-size:13px;font-weight:500;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:34px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-size:13px;line-height:1.2;display:inline-flex;gap:6px;align-items:baseline}
+.chips button small{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chips button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.chips button[aria-pressed=true] small{color:inherit;opacity:.75}
+.chips button:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:2px solid var(--q);outline-offset:2px}
+dl.kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}
+dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.big{font-size:22px;font-weight:600;color:var(--q)}
+#cmpName,#gName{font-size:14px;font-weight:500;margin-bottom:6px}
+#cp{display:grid;gap:4px;margin-top:8px}
+#cp div{display:grid;grid-template-columns:52px 1fr 34px;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+#cp b{display:block;height:8px;border-radius:4px;background:var(--diff);min-width:2px}
+#cp em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+#tree{width:100%;height:230px;display:block;overflow:visible}
+#tree .grid{stroke:var(--line);stroke-width:1}
+#tree .ax{font-size:10.5px;fill:var(--muted)}
+#tree .lab{font-size:11.5px;fill:var(--diff);font-weight:600}
+#tree circle.nt{fill:var(--diff);opacity:.85}#tree circle.aa{fill:var(--q);opacity:.85}#tree circle.on{stroke:var(--ink);stroke-width:1.5;opacity:1}
+.note{font-size:12.5px;color:var(--muted);line-height:1.55;margin:6px 0 0}
+#acc{font-size:40px;line-height:1;font-weight:600;color:var(--q);font-variant-numeric:tabular-nums}
+#cm{width:100%;aspect-ratio:1;display:block}
+#legend2{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted)}
+#legend2 i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:-1px}
+#toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:var(--on);color:var(--onink);padding:8px 14px;border-radius:999px;font-size:13px;z-index:5}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+.reel{background:var(--glass);border-top:1px solid var(--line);padding:10px max(16px,2vw) 12px;display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.reel .btn{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-size:13.5px}
+.reel .btn[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.iconbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--chip);cursor:pointer;display:grid;place-items:center;flex:none}
+#win{flex:1;min-width:160px;accent-color:var(--diff);min-height:32px}
+#winLbl{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.alignbox{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:stretch}
+#alignRows{display:grid;grid-auto-rows:1fr;font-size:10.5px;color:var(--muted);text-align:right;line-height:1}
+#alignRows span{display:flex;align-items:center;justify-content:flex-end;white-space:nowrap}
+#alignRows span.on{color:var(--diff);font-weight:600}
+#align{width:100%;height:150px;display:block;cursor:crosshair;border-radius:6px}
+.alegend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.alegend i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:4px;vertical-align:-1px}
+#thumbs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+#thumbs button{display:grid;gap:4px;justify-items:center;background:none;border:1px solid transparent;border-radius:10px;padding:6px;cursor:pointer;font-size:12px;color:var(--muted)}
+#thumbs button[aria-pressed=true]{border-color:var(--q);color:var(--ink)}
+#thumbs canvas{width:100%;max-width:96px;aspect-ratio:1;image-rendering:pixelated;border-radius:4px;background:var(--chip)}
+.howto{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
+@media (max-width:1100px){.head{width:min(360px,42vw)}h1{font-size:24px}.ctrl{width:270px}}
+@media (max-width:760px){
+  .app{display:block;height:auto}
+  #stage{height:56dvh;min-height:330px}
+  #hud{display:grid;gap:12px;padding:12px}
+  .card{position:static;width:auto;max-height:none}
+  .head{order:1}.ctrl{order:2}
+  h1{font-size:22px}
+  #thumbs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #align{height:130px}
+}
+
+
+#vName{font-size:15px;font-weight:600;margin-top:2px}
+#vLat{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+#legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin-top:6px}
+#legend i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:-1px}
+#cut,#prog{flex:1;min-width:140px;accent-color:var(--q);min-height:32px}
+#cutRow{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+#play{width:44px;height:44px;border-radius:50%;border:1px solid var(--on);background:var(--on);color:var(--onink);cursor:pointer;display:grid;place-items:center;flex:none}
+#play svg{width:18px;height:18px}
+#play[data-state=play] .pause,#play[data-state=pause] .playi{display:none}
+#progLbl{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+#dName{font-size:16px;font-weight:600;margin-top:2px}
+#dTarget{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+#dChips button{flex-direction:column;align-items:flex-start;gap:0;border-radius:12px;padding:6px 11px}
+#dChips button small{font-size:11px}
+table.it{width:100%;border-collapse:collapse;font-size:12.5px}
+table.it th{text-align:left;font-weight:500;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--line)}
+table.it td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.it td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.it tr:hover td{background:var(--chip)}
+table.it i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px}
+#pocketList{font-size:12.5px;color:var(--muted);line-height:1.6}
+#dock{flex:1;min-width:140px;accent-color:#f5b83d;min-height:32px}
+#dockLbl{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ilegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted)}
+.ilegend i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:-1px}
+
+#uSlider{flex:1;min-width:140px;accent-color:#ff4fd8;min-height:32px}
+#uLbl{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin-top:6px}
+.hleg i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:-1px}
+
+#pSlider{flex:1;min-width:140px;accent-color:#ff3b30;min-height:32px}
+#pLbl{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+#curve{width:100%;height:170px;display:block}
+.hleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin-top:6px}
+.hleg i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:-1px}
+
+#splitR{flex:1;min-width:140px;accent-color:#22aec6;min-height:32px}
+#splitLbl{font-size:13px;color:var(--muted);white-space:nowrap}
+#legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin-top:6px}
+#legend i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:-1px}
+#cycleSteps{margin:6px 0 0;padding-left:1.3em;font-size:13px;color:var(--muted);display:grid;gap:3px}
+#cycleSteps li.on{color:var(--ink);font-weight:600}
+#stage1{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13.5px;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){#stage1{font-size:12.5px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <section id="stage" aria-label="核糖體 3D 檢視器">
+    <canvas id="gl" tabindex="0"></canvas>
+    <div class="vignette"></div>
+    <div id="labels"></div>
+    <div id="stage1" aria-live="polite"></div>
+    <div id="loading">正在載入 14 萬個原子的核糖體…</div>
+    <div id="toast" hidden></div>
+  </section>
+  <div id="hud">
+    <header class="card head">
+      <nav class="exhibits" aria-label="展覽館"><a href="index.html">泛素摺疊</a><a href="dna.html">DNA 物種差異</a><a href="virus.html">病毒衣殼</a><a href="drug.html">藥物與標靶</a><a href="nucleosome.html">核小體</a><a href="hemoglobin.html">血紅素</a><a href="ribosome.html" aria-current="page">核糖體</a><a href="fp.html">螢光蛋白</a><a href="ab.html">抗體與抗原</a><a href="gr.html">分子伴護蛋白</a><a href="kcsa.html">鉀通道</a><a href="top7.html">Top7 設計摺疊</a><a href="bundle.html">螺旋束設計</a><a href="topo.html">拓撲與速度</a></nav>
+      <h1>核糖體：造蛋白質的 RNA 機器</h1>
+      <p class="sub">大腸桿菌 70S · PDB 7K00（冷凍電鏡 1.98 Å）· 含 mRNA 與 A／P 位 tRNA</p>
+      <div id="finding"></div>
+    </header>
+    <section class="card ctrl" aria-label="設定">
+      <div>
+        <h2>轉譯循環（示意）</h2>
+        <div class="chips"><button type="button" id="cycleBtn">播放循環</button></div>
+        <ol id="cycleSteps"></ol>
+        <p class="note">A→P 的移位用晶體裡兩條 tRNA 的實際位置推算（旋轉 39°、平移約 30 Å）；P→E 沿用同一個運動、E 位姿態是推估。</p>
+      </div>
+      <div>
+        <h2>數字</h2>
+        <dl class="kv">
+          <dt>組成</dt><dd id="sChains"></dd>
+          <dt>rRNA</dt><dd id="sNt"></dd>
+          <dt>核糖體蛋白</dt><dd id="sAa"></dd>
+          <dt>重原子</dt><dd id="sAtoms"></dd>
+          <dt>質量（按殘基估算）</dt><dd id="sMass"></dd>
+          <dt>催化中心最近的蛋白</dt><dd class="big" id="sPtc"></dd>
+          <dt>tRNA 反密碼子→CCA 末端</dt><dd id="sSpan"></dd>
+        </dl>
+      </div>
+      <div>
+        <h2>表示法與著色</h2>
+        <div class="chips" id="repChips"><button type="button" data-v="cartoon">卡通</button><button type="button" data-v="glass">卡通＋玻璃表面</button><button type="button" data-v="solid">實心表面</button></div>
+        <div class="chips" id="colChips" style="margin-top:6px"><button type="button" data-v="kind">分子種類</button><button type="button" data-v="rnaprot">RNA vs 蛋白質</button><button type="button" data-v="base">鹼基</button></div>
+        <div id="legend"></div>
+        <div class="chips" style="margin-top:6px"><button type="button" id="rot">自動旋轉</button><button type="button" id="resetCam">重設視角</button></div>
+      </div>
+      <div>
+        <h2>畫質</h2>
+        <div class="chips" id="qChips"><button type="button" data-v="fast">流暢</button><button type="button" data-v="high">精細</button><button type="button" data-v="ultra">極致</button></div>
+      </div>
+      <details>
+        <summary style="cursor:pointer;font-size:13px;color:var(--muted)">資料與方法</summary>
+        <p class="note">結構：7K00（Watson 等 2020），大腸桿菌 70S 核糖體，含 16S／23S／5S rRNA、49 個核糖體蛋白、mRNA、A 位 tRNA-Val 與 P 位 tRNA-fMet；E 位 tRNA 只解出 2 個核苷酸，未顯示。</p>
+        <p class="note">卡通由真實座標生成：RNA 以磷原子骨架管加鹼基板、蛋白以 DSSP 二級結構帶狀；表面為 2.4 Å 網格高斯表面，依局部 RNA／蛋白比例著色。質量以殘基數 × 平均殘基質量估算。轉譯循環、次單元分開都是示意動畫。</p>
+      </details>
+    </section>
+  </div>
+  <footer class="reel">
+    <div class="row">
+      <span style="font-size:13px;color:var(--muted)">扣合</span>
+      <input id="splitR" type="range" min="0" max="100" step="1" value="0" aria-label="分開次單元">
+      <span style="font-size:13px;color:var(--muted)">分開</span>
+      <span id="splitLbl"></span>
+    </div>
+  </footer>
+</main>
+<script type="module" src="ribo.js"></script>
+</body>
+</html>

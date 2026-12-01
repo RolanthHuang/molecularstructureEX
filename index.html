@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>泛素摺疊 3D</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet lab instrument — precise numbers, few words, the molecule does the talking.
+   IDEA: a crystallographer's light-table running a film reel: the chain is the film, the timeline is the reel.
+   PICTURE: the live all-atom protein fills the stage edge to edge, depth-cued by fog and ambient occlusion.
+   COLOUR and TYPE: graphite-teal night / cool paper day; the protein's own spectral ramp leads, teal for Q, vermilion for RMSD; IBM Plex Sans + Noto Sans TC.
+   LAYOUT: full-bleed stage, glass cards in the corners, reel docked at the bottom; below 760px everything stacks under the stage. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#e6ecee,#0b1113);--scene:light-dark(#e6ecee,#0b1113);
+  --ink:light-dark(#13212a,#e2eaed);--muted:light-dark(#51636e,#8fa2ab);
+  --glass:light-dark(rgba(248,251,252,.74),rgba(14,22,26,.66));--line:light-dark(rgba(19,40,52,.13),rgba(190,225,240,.12));
+  --chip:light-dark(rgba(19,40,52,.06),rgba(190,225,240,.07));--on:light-dark(#13212a,#e2eaed);--onink:light-dark(#f3f7f8,#0b1113);
+  --q:#22aec6;--rmsd:#e65f3a;--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans","Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100dvh}
+#stage{grid-area:1/1;position:relative;overflow:hidden;background:var(--scene)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% 46%,transparent 58%,light-dark(rgba(20,40,55,.13),rgba(0,0,0,.5)))}
+#hud{grid-area:1/1;position:relative;pointer-events:none}
+#hud>*{pointer-events:auto}
+.card{position:absolute;background:var(--glass);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.head{top:16px;left:16px;width:min(390px,34vw)}
+.exhibits{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-bottom:8px}
+.exhibits a{color:var(--muted);text-decoration:none;padding:2px 0;border-bottom:1px solid transparent}
+.exhibits a:hover{color:var(--ink)}
+.exhibits a[aria-current=page]{color:var(--ink);border-bottom-color:var(--q)}
+h1{margin:0;font:600 30px/1.08 "IBM Plex Sans","Noto Sans TC",sans-serif;letter-spacing:.01em;text-wrap:balance}
+.sub{margin:4px 0 12px;color:var(--muted);font-size:13px}
+.evt{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:2px}
+.evt.in{animation:rise .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#evtN{font-size:13px;color:var(--q);font-variant-numeric:tabular-nums}
+#evtT{font-size:19px;line-height:1.25;font-weight:600}
+#evtD{font-size:14px;color:var(--muted);line-height:1.5}
+.stats{top:16px;right:16px;width:288px;padding:12px 16px}
+.stats dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:13px}
+.stats dt{color:var(--muted)}
+.stats dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
+.stats .big{font-size:24px;line-height:1.1;font-weight:600;color:var(--q)}
+.ctrl{top:250px;right:16px;width:288px;max-height:calc(100% - 266px);overflow:auto;display:grid;gap:12px;padding:12px 14px}
+.ctrl h2{margin:0 0 6px;font-size:13px;font-weight:500;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-size:13.5px;line-height:1.2}
+.chips button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.chips button:focus-visible,.reel button:focus-visible,select:focus-visible,#evList button:focus-visible{outline:2px solid var(--q);outline-offset:2px}
+#legend{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.6}
+#legend i{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--c);margin:0 3px 0 6px;vertical-align:baseline}
+#surfRow label{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+#surfRow input{flex:1;accent-color:var(--q);min-height:30px}
+#evList{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#evList button{width:100%;display:flex;gap:8px;align-items:baseline;text-align:left;background:none;border:0;border-radius:8px;padding:6px 8px;cursor:pointer;font-size:13.5px;color:var(--muted)}
+#evList .n{font-variant-numeric:tabular-nums;width:1.4em;flex:none;color:var(--muted)}
+#evList li.on button{background:var(--chip);color:var(--ink);font-weight:500}
+#evList li.on .n{color:var(--q)}
+details summary{cursor:pointer;font-size:13px;color:var(--muted);padding:4px 0}
+details p{font-size:13px;color:var(--muted);margin:6px 0;line-height:1.6}
+.minis{left:16px;bottom:16px;display:flex;gap:14px;padding:12px 14px}
+.minis figure{margin:0;display:grid;gap:6px}
+.minis canvas{display:block;border-radius:6px}
+#cmap{width:168px;height:168px}
+#land{width:214px;height:168px}
+figcaption{font-size:12px;color:var(--muted);line-height:1.35;max-width:214px}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:15px}
+#toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:var(--on);color:var(--onink);padding:8px 14px;border-radius:999px;font-size:13px;z-index:5;max-width:90%}
+.reel{background:var(--glass);border-top:1px solid var(--line);padding:10px max(16px,2vw) 12px;display:grid;gap:6px}
+.row{display:flex;align-items:center;gap:10px}
+.reel button{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--chip);cursor:pointer;display:grid;place-items:center}
+#play{background:var(--on);color:var(--onink);border-color:var(--on)}
+#play svg{width:18px;height:18px}
+#play[data-state=play] .pause,#play[data-state=pause] .playi{display:none}
+.track{position:relative;flex:1;height:58px}
+#tl{position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize;touch-action:none;color:var(--ink)}
+.tip{position:absolute;top:-30px;transform:translateX(-50%);background:var(--on);color:var(--onink);font-size:12px;padding:3px 9px;border-radius:999px;white-space:nowrap;pointer-events:none;z-index:3}
+.meta{display:grid;gap:2px;justify-items:end;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+select{min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--chip);padding:4px 8px;font-size:14px}
+.seqwrap{position:relative;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.seqwrap>span{font-size:12px;color:var(--muted);white-space:nowrap}
+.seqbox{position:relative;height:34px}
+#seq{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;color:var(--ink)}
+.legendline{font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.legendline b{font-weight:500}
+.sw{display:inline-block;width:16px;height:0;border-top:2px solid var(--q);vertical-align:middle;margin-right:5px}
+.sw.d{border-top:2px dashed var(--rmsd)}
+@media (max-width:1100px){.head{width:min(340px,40vw)}h1{font-size:26px}.minis #land{width:180px}.minis #cmap{width:150px;height:150px}.minis #land{height:150px}}
+@media (max-width:760px){
+  .app{display:block;height:auto}
+  #stage{height:58dvh;min-height:340px}
+  #hud{display:grid;gap:12px;padding:12px}
+  .card{position:static;width:auto;max-height:none}
+  .head{order:1}.stats{order:2}.minis{order:3;flex-wrap:wrap;justify-content:center}.ctrl{order:4}
+  h1{font-size:24px}
+  .reel{position:sticky;bottom:0;z-index:4;background:var(--bg);padding:8px 12px 10px}
+  .row{flex-wrap:wrap;gap:8px}
+  .track{order:9;flex:1 0 100%;height:50px}
+  .meta{margin-left:auto}
+  .legendline{display:none}
+  .meta .hide-s{display:none}
+  .seqwrap>span{display:none}
+  .seqwrap{grid-template-columns:1fr}
+  #cmap{width:150px;height:150px}#land{width:180px;height:150px}
+}
+@media (prefers-reduced-motion:reduce){.evt.in{animation:none}}
+</style>
+</head>
+<body>
+<main class="app">
+  <section id="stage" aria-label="3D 蛋白質摺疊檢視器">
+    <canvas id="gl" tabindex="0"></canvas>
+    <div class="vignette"></div>
+    <div id="loading">正在載入 712 幀軌跡…</div>
+    <div id="toast" hidden></div>
+  </section>
+
+  <div id="hud">
+    <header class="card head">
+      <nav class="exhibits" aria-label="展覽館"><a href="index.html" aria-current="page">泛素摺疊</a><a href="dna.html">DNA 物種差異</a><a href="virus.html">病毒衣殼</a><a href="drug.html">藥物與標靶</a><a href="nucleosome.html">核小體</a><a href="hemoglobin.html">血紅素</a><a href="ribosome.html">核糖體</a><a href="fp.html">螢光蛋白</a><a href="ab.html">抗體與抗原</a><a href="gr.html">分子伴護蛋白</a><a href="kcsa.html">鉀通道</a><a href="top7.html">Top7 設計摺疊</a><a href="bundle.html">螺旋束設計</a><a href="topo.html">拓撲與速度</a></nav>
+      <h1>泛素的摺疊</h1>
+      <p class="sub">Ubiquitin · PDB 1UBQ · 76 個殘基 · 1,231 個原子（含氫）</p>
+      <div id="evt" class="evt" aria-live="polite">
+        <span id="evtN"></span><b id="evtT"></b><span id="evtD"></span>
+      </div>
+    </header>
+
+    <section class="card stats" aria-label="即時數值">
+      <dl>
+        <dt>Q 天然接觸</dt><dd class="big" id="vQ">0%</dd>
+        <dt>RMSD 對晶體</dt><dd id="vR">–</dd>
+        <dt>迴轉半徑 Rg</dt><dd id="vG">–</dd>
+        <dt>主鏈氫鍵</dt><dd id="vH">–</dd>
+        <dt>螺旋 / β 比例</dt><dd id="vS">–</dd>
+        <dt data-t="temp">溫度 k<sub>B</sub>T/ε</dt><dd id="vT">–</dd>
+        <dt>模擬時間</dt><dd id="vt">–</dd>
+      </dl>
+    </section>
+
+    <section class="card ctrl" aria-label="顯示設定">
+      <div>
+        <h2>表示法</h2>
+        <div class="chips" id="repChips">
+          <button type="button" data-v="cartoon">卡通</button>
+          <button type="button" data-v="sidechain">卡通＋側鏈</button>
+          <button type="button" data-v="ballstick">球棍</button>
+          <button type="button" data-v="spacefill">空間填充</button>
+          <button type="button" data-v="surface">分子表面</button>
+        </div>
+        <div id="surfRow" hidden><label>表面透明度<input id="surfOp" type="range" min="0.2" max="1" step="0.01" value="0.62"></label></div>
+      </div>
+      <div>
+        <h2>著色</h2>
+        <div class="chips" id="colChips">
+          <button type="button" data-v="rainbow">光譜 N→C</button>
+          <button type="button" data-v="ss">二級結構</button>
+          <button type="button" data-v="native">局部天然度</button>
+          <button type="button" data-v="hydro">疏水性</button>
+        </div>
+        <div id="legend"></div>
+      </div>
+      <div>
+        <h2>疊加</h2>
+        <div class="chips" id="togChips">
+          <button type="button" data-v="hb">主鏈氫鍵</button>
+          <button type="button" data-v="con">天然接觸線</button>
+          <button type="button" data-v="h">氫原子</button>
+          <button type="button" data-v="rot">自轉</button>
+          <button type="button" data-v="frame">自動取景</button>
+          <button type="button" data-v="loop">循環</button>
+        </div>
+      </div>
+      <div>
+        <h2>畫質</h2>
+        <div class="chips" id="qChips">
+          <button type="button" data-v="fast">流暢</button>
+          <button type="button" data-v="high">精細</button>
+          <button type="button" data-v="ultra">極致</button>
+        </div>
+      </div>
+      <div>
+        <h2>摺疊事件</h2>
+        <ol id="evList"></ol>
+      </div>
+      <details>
+        <summary>這個模擬是怎麼做的</summary>
+        <p data-t="sim1">以 1UBQ 晶體結構建立 Cα 結構導向（Gō）模型：鍵長、鍵角、二面角加上 159 個天然接觸的 12–10 吸引，非天然對只有排斥（Clementi–Nymeyer–Onuchic 2000 參數），Langevin 動力學。先在高溫變性，再驟降到 T = 0.84（摺疊溫度 T<sub>f</sub> ≈ 1.03）讓它自行摺回。</p>
+        <p>全原子由 Cα 軌跡重建：肽平面與側鏈取自晶體結構、作為剛體依局部 Cα 幾何放置。側鏈構象與溶劑沒有被模擬，所以原子細節是「可信的近似」，不是全原子 MD。</p>
+        <p data-t="sim3">二級結構每一幀用 DSSP 的氫鍵能量（Kabsch–Sander）即時判定。自由能地景 F(Q, Rg) 來自 T ≈ T<sub>f</sub> 的平衡模擬（24,000 個樣本，多次摺疊／去摺疊往返）。時間是約化單位 τ；真實泛素摺疊約需毫秒。</p>
+        <p>操作：拖曳旋轉、滾輪縮放、右鍵平移；空白鍵播放，← → 逐幀（Shift ×10），[ ] 跳事件。</p>
+      </details>
+    </section>
+
+    <section class="card minis" aria-label="接觸圖與自由能地景">
+      <figure><canvas id="cmap"></canvas><figcaption>接觸圖：右上＝159 個天然接觸（亮＝已形成），左下＝即時 Cα 距離</figcaption></figure>
+      <figure><canvas id="land"></canvas><figcaption data-t="capLand">自由能地景 F(Q, Rg) @ T<sub>f</sub>，白線＝這次摺疊的路徑</figcaption></figure>
+    </section>
+  </div>
+
+  <footer class="reel">
+    <div class="row">
+      <button id="play" type="button" aria-label="播放" data-state="play">
+        <svg class="playi" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>
+        <svg class="pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>
+      </button>
+      <button id="prevE" type="button" aria-label="上一個事件"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M6 5h2.5v14H6zM20 5v14L9 12z"/></svg></button>
+      <button id="nextE" type="button" aria-label="下一個事件"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M15.5 5H18v14h-2.5zM4 5v14l11-7z"/></svg></button>
+      <div class="track"><canvas id="tl" aria-label="時間軸：拖曳以瀏覽摺疊過程"></canvas><div class="tip" id="tlTip" hidden></div></div>
+      <div class="meta"><span id="frameNo">0 / 711</span><span id="fps" class="hide-s"></span></div>
+      <button id="resetCam" type="button" aria-label="重設視角" title="重設視角"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
+      <select id="speed" aria-label="播放速度">
+        <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+      </select>
+    </div>
+    <div class="legendline"><span><i class="sw"></i><b>Q</b> 天然接觸比例</span><span><i class="sw d"></i><b>RMSD</b> 與晶體結構的偏差</span><span>◆ 摺疊事件（點擊跳轉）</span></div>
+    <div class="seqwrap">
+      <span>序列 · 即時二級結構</span>
+      <div class="seqbox"><canvas id="seq" aria-label="胺基酸序列，滑過可標示殘基"></canvas><div class="tip" id="seqTip" hidden></div></div>
+    </div>
+  </footer>
+</main>
+<script>if (location.hash === "#dna") location.replace("dna.html" + location.search);</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
