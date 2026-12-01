@@ -1,24 +1,26 @@
 # 分子 3D 展覽館 / Molecular Structure Exhibition
 
+**▶ 直接開啟 / Open the gallery: https://rolanthhuang.github.io/molecularstructureEX/** ([English](https://rolanthhuang.github.io/molecularstructureEX/?lang=en))
+
 Bilingual (繁體中文 / English via `?lang=en`) interactive 3D gallery of molecular structures, built with Three.js. Every page is a self-contained static exhibit: open `index.html` (or serve the repo root with any static server / GitHub Pages).
 
 ## Exhibits (14 pages)
 | Page | Topic |
 |---|---|
-| `index.html` | Ubiquitin folding (Cα Gō model, all-atom reconstruction) |
-| `dna.html` | DNA across species (COX1 barcodes, chaos-game fingerprints) |
-| `virus.html` | Icosahedral capsids (MS2, STMV) assembled from BIOMT operators |
-| `drug.html` | Drugs in binding pockets (HIV protease, imatinib, nirmatrelvir, donepezil, methotrexate, β2AR) |
-| `nucleosome.html` | Nucleosome (1KX5) unwrapping |
-| `hemoglobin.html` | Hemoglobin T↔R allosteric transition |
-| `ribosome.html` | Ribosome (7K00) |
-| `fp.html` | GFP / DsRed |
-| `ab.html` | Fab antibody |
-| `gr.html` | GroEL–GroES chaperonin |
-| `kcsa.html` | KcsA K⁺ channel (1BL8) |
-| `top7.html` | Top7 designed fold: folding intermediate simulation |
-| `bundle.html` | Designed helical bundles (Crick supercoil fits) |
-| `topo.html` | Topology vs folding speed (relative contact order) |
+| [`index.html`](https://rolanthhuang.github.io/molecularstructureEX/index.html) ([EN](https://rolanthhuang.github.io/molecularstructureEX/index.html?lang=en)) | Ubiquitin folding (Cα Gō model, all-atom reconstruction) |
+| [`dna.html`](https://rolanthhuang.github.io/molecularstructureEX/dna.html) ([EN](https://rolanthhuang.github.io/molecularstructureEX/dna.html?lang=en)) | DNA across species (COX1 barcodes, chaos-game fingerprints) |
+| [`virus.html`](https://rolanthhuang.github.io/molecularstructureEX/virus.html) ([EN](https://rolanthhuang.github.io/molecularstructureEX/virus.html?lang=en)) | Icosahedral capsids (MS2, STMV) assembled from BIOMT operators |
+| [`drug.html`](https://rolanthhuang.github.io/molecularstructureEX/drug.html) ([EN](https://rolanthhuang.github.io/molecularstructureEX/drug.html?lang=en)) | Drugs in binding pockets (HIV protease, imatinib, nirmatrelvir, donepezil, methotrexate, β2AR) |
+| [`nucleosome.html`](https://rolanthhuang.github.io/molecularstructureEX/nucleosome.html) ([EN](https://rolanthhuang.github.io/molecularstructureEX/nucleosome.html?lang=en)) | Nucleosome (1KX5) unwrapping |
+| [`hemoglobin.html`](https://rolanthhuang.github.io/molecularstructureEX/hemoglobin.html) ([EN](https://rolanthhuang.github.io/molecularstructureEX/hemoglobin.html?lang=en)) | Hemoglobin T↔R allosteric transition |
+| [`ribosome.html`](https://rolanthhuang.github.io/molecularstructureEX/ribosome.html) ([EN](https://rolanthhuang.github.io/molecularstructureEX/ribosome.html?lang=en)) | Ribosome (7K00) |
+| [`fp.html`](https://rolanthhuang.github.io/molecularstructureEX/fp.html) ([EN](https://rolanthhuang.github.io/molecularstructureEX/fp.html?lang=en)) | GFP / DsRed |
+| [`ab.html`](https://rolanthhuang.github.io/molecularstructureEX/ab.html) ([EN](https://rolanthhuang.github.io/molecularstructureEX/ab.html?lang=en)) | Fab antibody |
+| [`gr.html`](https://rolanthhuang.github.io/molecularstructureEX/gr.html) ([EN](https://rolanthhuang.github.io/molecularstructureEX/gr.html?lang=en)) | GroEL–GroES chaperonin |
+| [`kcsa.html`](https://rolanthhuang.github.io/molecularstructureEX/kcsa.html) ([EN](https://rolanthhuang.github.io/molecularstructureEX/kcsa.html?lang=en)) | KcsA K⁺ channel (1BL8) |
+| [`top7.html`](https://rolanthhuang.github.io/molecularstructureEX/top7.html) ([EN](https://rolanthhuang.github.io/molecularstructureEX/top7.html?lang=en)) | Top7 designed fold: folding intermediate simulation |
+| [`bundle.html`](https://rolanthhuang.github.io/molecularstructureEX/bundle.html) ([EN](https://rolanthhuang.github.io/molecularstructureEX/bundle.html?lang=en)) | Designed helical bundles (Crick supercoil fits) |
+| [`topo.html`](https://rolanthhuang.github.io/molecularstructureEX/topo.html) ([EN](https://rolanthhuang.github.io/molecularstructureEX/topo.html?lang=en)) | Topology vs folding speed (relative contact order) |
 
 ## Layout
 - `*.html`, `*.js`, `*.json` – built site (bundled JS + precomputed data).
