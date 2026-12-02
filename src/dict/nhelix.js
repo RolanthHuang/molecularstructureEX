@@ -1,0 +1,22 @@
+import C from './common.js';
+export default {
+  ...C,
+  'N 股螺旋 3D': 'N-stranded helical bundles 3D',
+  'N 股螺旋束 3D 檢視器': 'N-stranded bundle 3D viewer',
+  '正在載入 15 個真實螺旋束與模擬結果…': 'Loading 15 real bundles and the simulation results…',
+  'N 股螺旋能到多少？': 'How many helices can a bundle hold?',
+  '參數與結果': 'Parameters and results',
+  '選擇螺旋股數 N': 'Choose the number of helices N',
+  '幾何隨 N 變化': 'Geometry against N',
+  '解離曲線（分子動力學）': 'Dissociation curves (molecular dynamics)',
+  '解離溫度對 N': 'Dissociation temperature against N',
+  'R₀ 偏移 (Å)': 'R₀ offset (Å)',
+  '每圈殘基數': 'Residues per turn',
+  '顯示': 'Show',
+  '緞帶': 'Ribbon',
+  '核心側鏈': 'Core side chains',
+  '軸心孔洞': 'Axial lumen',
+  '真實結構': 'Real structure',
+  '軸距': 'spacing',
+  '孔洞': 'lumen',
+};

@@ -59,6 +59,14 @@ const F = {
     ['中間態', 'Interpolated state', 'x(λ) = (1 − λ)·x_T + λ·x_R'],
     ['疊合誤差', 'Superposition error', 'RMSD = √( Σ d_i² / N )   (Cα, α₁β₁)'],
   ],
+  nhelix: [
+    ['廣義 Crick 參數化', 'Generalized Crick parameterization', 'ω₁ = 360°/rpt,  ω₀ = 99.1° − ω₁,  sin α = |ω₀|·R₀ / d,  P = 2πR₀ / tan α   (d = 1.54 Å)'],
+    ['堆疊與孔洞', 'Packing and lumen', 'd_nn = 2R₀·sin(π/N);   lumen = max_z min_i ( |x_i,⊥| − √(R_i² − Δz²) )'],
+    ['經驗律（量自 15 個真實束）', 'Empirical law (15 real bundles)', 'd_nn(N) = 7.80 + 29.2/N² Å  (rms 0.23 Å, N ≥ 3);   core floor: backbone ≥ 3.1 Å, side chain ≥ 0.842(r_i+r_j)'],
+    ['Crick 角（核心判定）', 'Crick angle (core test)', 'ω_res = atan2( (Cα − axis)·û, (Cα − axis)·ŵ ),  ŵ = toward bundle axis;  |ω| → 0 = points at the core'],
+    ['多鏈 Gō 勢能', 'Multi-chain Gō potential', 'V = Σ_chains [bond + angle + dihedral] + Σ_native ε[5(σ/r)¹² − 6(σ/r)¹⁰] + Σ_non-native ε(σ/r)¹² + Σ_i k_w·max(0, |r_i| − R_wall)²'],
+    ['解離溫度', 'Dissociation temperature', 'Tm:  ⟨n_bound⟩(Tm) = N/2,  a chain counted bound at ≥ 3 inter-chain native contacts'],
+  ],
   ribo: [GAUSS, ['質量估算', 'Mass estimate', 'M ≈ N_residues × mean residue mass'], DSSP],
 };
 const CSS = `#fml{position:absolute;left:16px;bottom:12px;width:min(430px,34vw);font:11.5px/1.45 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--muted);pointer-events:none;z-index:2;text-shadow:0 0 8px var(--scene),0 0 3px var(--scene)}

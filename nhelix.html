@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N 股螺旋 3D</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: same quiet lab instrument as the other exhibits — numbers first, one sentence of meaning.
+   IDEA: a lock and its key: a drug flies into the real crystal pocket and its contacts light up one by one.
+   PICTURE: glassy molecular surface over a cartoon protein, pocket side chains as sticks, a gold drug, bead-chains for each interaction.
+   COLOUR and TYPE: graphite-teal night / cool paper day; drug gold, H-bonds cyan, hydrophobic green, π amber, covalent magenta; IBM Plex Sans + Noto Sans TC.
+   LAYOUT: full-bleed stage, glass cards in the corners, docking reel at the bottom; stacks under 760px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#e6ecee,#0b1113);--scene:light-dark(#e6ecee,#0b1113);
+  --ink:light-dark(#13212a,#e2eaed);--muted:light-dark(#51636e,#8fa2ab);
+  --glass:light-dark(rgba(248,251,252,.76),rgba(14,22,26,.68));--line:light-dark(rgba(19,40,52,.13),rgba(190,225,240,.12));
+  --chip:light-dark(rgba(19,40,52,.06),rgba(190,225,240,.07));--on:light-dark(#13212a,#e2eaed);--onink:light-dark(#f3f7f8,#0b1113);
+  --q:#22aec6;--diff:#ff4fd8;--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans","Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100dvh}
+#stage{grid-area:1/1;position:relative;overflow:hidden;background:var(--scene)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% 46%,transparent 58%,light-dark(rgba(20,40,55,.13),rgba(0,0,0,.5)))}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;font-size:13px;font-weight:500;white-space:nowrap;padding:2px 8px;border-radius:999px;background:var(--glass);border:1px solid var(--line)}
+.lbl.ref{color:var(--q)}.lbl.cmp{color:var(--diff)}
+.lbl.base{font-size:20px;font-weight:600;color:var(--c);background:none;border:0;text-shadow:0 0 12px rgba(0,0,0,.6)}
+.lbl.tag{font-size:12px;padding:1px 7px}
+#tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--on);color:var(--onink);font-size:12.5px;padding:4px 10px;border-radius:999px;white-space:nowrap;z-index:4}
+#hud{grid-area:1/1;position:relative;pointer-events:none}
+#hud>*{pointer-events:auto}
+.card{position:absolute;background:var(--glass);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.head{top:16px;left:16px;width:min(420px,36vw)}
+.exhibits{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-bottom:8px}
+.exhibits a{color:var(--muted);text-decoration:none;padding:2px 0;border-bottom:1px solid transparent}
+.exhibits a:hover{color:var(--ink)}
+.exhibits a[aria-current=page]{color:var(--ink);border-bottom-color:var(--q)}
+h1{margin:0;font:600 28px/1.1 "IBM Plex Sans","Noto Sans TC",sans-serif;text-wrap:balance}
+.sub{margin:4px 0 10px;color:var(--muted);font-size:13px}
+#tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#tabs button{min-height:38px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-size:13.5px}
+#tabs button[aria-selected=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+#finding{border-top:1px solid var(--line);padding-top:10px;font-size:14px;line-height:1.6;color:var(--muted)}
+#finding b{color:var(--ink);font-weight:600}
+.ctrl{top:16px;right:16px;width:300px;max-height:calc(100% - 32px);overflow:auto;display:grid;gap:12px;padding:12px 14px}
+.ctrl h2{margin:0 0 6px;font-size:13px;font-weight:500;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:34px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-size:13px;line-height:1.2;display:inline-flex;gap:6px;align-items:baseline}
+.chips button small{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chips button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.chips button[aria-pressed=true] small{color:inherit;opacity:.75}
+.chips button:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:2px solid var(--q);outline-offset:2px}
+dl.kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}
+dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.big{font-size:22px;font-weight:600;color:var(--q)}
+#cmpName,#gName{font-size:14px;font-weight:500;margin-bottom:6px}
+#cp{display:grid;gap:4px;margin-top:8px}
+#cp div{display:grid;grid-template-columns:52px 1fr 34px;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+#cp b{display:block;height:8px;border-radius:4px;background:var(--diff);min-width:2px}
+#cp em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+#tree{width:100%;height:230px;display:block;overflow:visible}
+#tree .grid{stroke:var(--line);stroke-width:1}
+#tree .ax{font-size:10.5px;fill:var(--muted)}
+#tree .lab{font-size:11.5px;fill:var(--diff);font-weight:600}
+#tree circle.nt{fill:var(--diff);opacity:.85}#tree circle.aa{fill:var(--q);opacity:.85}#tree circle.on{stroke:var(--ink);stroke-width:1.5;opacity:1}
+.note{font-size:12.5px;color:var(--muted);line-height:1.55;margin:6px 0 0}
+#acc{font-size:40px;line-height:1;font-weight:600;color:var(--q);font-variant-numeric:tabular-nums}
+#cm{width:100%;aspect-ratio:1;display:block}
+#legend2{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted)}
+#legend2 i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:-1px}
+#toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:var(--on);color:var(--onink);padding:8px 14px;border-radius:999px;font-size:13px;z-index:5}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+.reel{background:var(--glass);border-top:1px solid var(--line);padding:10px max(16px,2vw) 12px;display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.reel .btn{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-size:13.5px}
+.reel .btn[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.iconbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--chip);cursor:pointer;display:grid;place-items:center;flex:none}
+#win{flex:1;min-width:160px;accent-color:var(--diff);min-height:32px}
+#winLbl{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.alignbox{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:stretch}
+#alignRows{display:grid;grid-auto-rows:1fr;font-size:10.5px;color:var(--muted);text-align:right;line-height:1}
+#alignRows span{display:flex;align-items:center;justify-content:flex-end;white-space:nowrap}
+#alignRows span.on{color:var(--diff);font-weight:600}
+#align{width:100%;height:150px;display:block;cursor:crosshair;border-radius:6px}
+.alegend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.alegend i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:4px;vertical-align:-1px}
+#thumbs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+#thumbs button{display:grid;gap:4px;justify-items:center;background:none;border:1px solid transparent;border-radius:10px;padding:6px;cursor:pointer;font-size:12px;color:var(--muted)}
+#thumbs button[aria-pressed=true]{border-color:var(--q);color:var(--ink)}
+#thumbs canvas{width:100%;max-width:96px;aspect-ratio:1;image-rendering:pixelated;border-radius:4px;background:var(--chip)}
+.howto{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
+@media (max-width:1100px){.head{width:min(360px,42vw)}h1{font-size:24px}.ctrl{width:270px}}
+@media (max-width:760px){
+  .app{display:block;height:auto}
+  #stage{height:56dvh;min-height:330px}
+  #hud{display:grid;gap:12px;padding:12px}
+  .card{position:static;width:auto;max-height:none}
+  .head{order:1}.ctrl{order:2}
+  h1{font-size:22px}
+  #thumbs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #align{height:130px}
+}
+
+
+#vName{font-size:15px;font-weight:600;margin-top:2px}
+#vLat{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+#legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin-top:6px}
+#legend i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:-1px}
+#cut,#prog{flex:1;min-width:140px;accent-color:var(--q);min-height:32px}
+#cutRow{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+#play{width:44px;height:44px;border-radius:50%;border:1px solid var(--on);background:var(--on);color:var(--onink);cursor:pointer;display:grid;place-items:center;flex:none}
+#play svg{width:18px;height:18px}
+#play[data-state=play] .pause,#play[data-state=pause] .playi{display:none}
+#progLbl{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+#dName{font-size:16px;font-weight:600;margin-top:2px}
+#dTarget{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+#dChips button{flex-direction:column;align-items:flex-start;gap:0;border-radius:12px;padding:6px 11px}
+#dChips button small{font-size:11px}
+table.it{width:100%;border-collapse:collapse;font-size:12.5px}
+table.it th{text-align:left;font-weight:500;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--line)}
+table.it td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+
+.ctrl{width:350px}
+.head{width:min(420px,32vw)}
+table.it td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.it tr:hover td{background:var(--chip)}
+table.it i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px}
+#pocketList{font-size:12.5px;color:var(--muted);line-height:1.6}
+#dock{flex:1;min-width:140px;accent-color:#e7849f;min-height:32px}
+#dockLbl{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ilegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted)}
+.ilegend i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:-1px}
+.prow{display:grid;grid-template-columns:112px 1fr 58px;align-items:center;gap:6px;font-size:12.5px;margin:3px 0}
+.prow input{width:100%;accent-color:#e7849f}
+.prow output{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink)}
+.prow.off{opacity:.38;pointer-events:none}
+.chk{display:grid;grid-template-columns:12px 1fr auto;gap:4px 8px;align-items:center;font-size:12.5px}
+.chk i{width:10px;height:10px;border-radius:50%;background:var(--c,#999)}
+.chk .ref{grid-column:2/4;color:var(--muted);font-size:11.5px;margin-top:-3px}
+.chk b{font-weight:600;font-variant-numeric:tabular-nums}
+#verdict{margin-top:8px;font-size:13px;padding:7px 9px;border-radius:10px;background:var(--chip);line-height:1.5}
+#wheel{width:100%;height:220px;display:block}
+.mini{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12.5px;margin:4px 0}
+.mini span{min-width:44px;color:var(--muted)}
+.mini button{padding:3px 9px;font-size:12px}
+
+.ctrl{width:366px;max-height:calc(100dvh - 32px);overflow:auto}
+.head{width:min(430px,33vw)}
+#dock2{position:absolute;left:16px;right:398px;bottom:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#dock2 .card{position:static;padding:10px 12px}
+#dock2 canvas{width:100%;height:150px;display:block}
+#dock2 h3{margin:0 0 4px;font:600 12px/1.3 "IBM Plex Sans","Noto Sans TC",sans-serif;letter-spacing:.03em}
+#dock2 p{margin:4px 0 0;font-size:11.5px;color:var(--muted);line-height:1.45}
+.nrow{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.nrow button{padding:3px 8px;font-size:12px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.nrow button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.nrow button.pred{border-style:dashed}
+table.reg{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
+table.reg th,table.reg td{padding:3px 5px;border-bottom:1px solid var(--line);text-align:left}
+table.reg th{font-weight:500;color:var(--muted)}
+table.reg td.num{text-align:right;font-variant-numeric:tabular-nums}
+table.reg tr.core td{font-weight:600}
+#srcTag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--chip);color:var(--muted);margin-left:6px}
+@media (max-width:1400px){#dock2{grid-template-columns:repeat(2,minmax(0,1fr))}#dock2 .c3{display:none}}
+@media (max-width:1100px){#dock2{right:318px}}
+@media (max-width:1100px){.head{width:min(350px,42vw)}.ctrl{width:286px}}
+@media (max-width:980px){#dock2{display:none}}
+@media (max-width:760px){#dock2{display:grid;position:static;grid-template-columns:1fr;left:auto;right:auto;bottom:auto;order:3}#dock2 .c3{display:block}#dock2 canvas{height:160px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <section id="stage" aria-label="N 股螺旋束 3D 檢視器">
+    <canvas id="gl" tabindex="0"></canvas>
+    <div class="vignette"></div>
+    <div id="labels"></div>
+    <div id="loading">正在載入 15 個真實螺旋束與模擬結果…</div>
+    <div id="toast" hidden></div>
+    <div id="dock2" class="minis">
+      <div class="card"><h3>幾何隨 N 變化</h3><canvas id="cGeom" width="520" height="300"></canvas><p id="pGeom"></p></div>
+      <div class="card"><h3>解離曲線（分子動力學）</h3><canvas id="cMelt" width="520" height="300"></canvas><p id="pMelt"></p></div>
+      <div class="card c3"><h3>解離溫度對 N</h3><canvas id="cTm" width="520" height="300"></canvas><p id="pTm"></p></div>
+    </div>
+  </section>
+  <div id="hud">
+    <header class="card head">
+      <nav class="exhibits" aria-label="展覽館"><a href="index.html">泛素摺疊</a><a href="dna.html">DNA 物種差異</a><a href="virus.html">病毒衣殼</a><a href="drug.html">藥物與標靶</a><a href="nucleosome.html">核小體</a><a href="hemoglobin.html">血紅素</a><a href="ribosome.html">核糖體</a><a href="fp.html">螢光蛋白</a><a href="ab.html">抗體與抗原</a><a href="gr.html">分子伴護蛋白</a><a href="kcsa.html">鉀通道</a><a href="top7.html">Top7 設計摺疊</a><a href="bundle.html">螺旋束設計</a><a href="topo.html">拓撲與速度</a><a href="nhelix.html" aria-current="page">N 股螺旋</a></nav>
+      <h1>N 股螺旋能到多少？</h1>
+      <p class="sub" id="subTitle"></p>
+      <p class="howto" id="finding"></p>
+    </header>
+    <section class="card ctrl" aria-label="參數與結果">
+      <div id="vName">—</div>
+      <div id="vLat">—</div>
+      <div class="nrow" id="nChips" role="group" aria-label="選擇螺旋股數 N"></div>
+      <div class="prow"><label for="pR0">R₀ 偏移 (Å)</label><input id="pR0" type="range" min="-250" max="250" value="0"><output id="oR0"></output></div>
+      <div class="prow"><label for="pRpt">每圈殘基數</label><input id="pRpt" type="range" min="3400" max="3700" value="3520"><output id="oRpt"></output></div>
+      <div class="mini"><span>顯示</span>
+        <button type="button" id="tRib" aria-pressed="true">緞帶</button>
+        <button type="button" id="tCore" aria-pressed="true">核心側鏈</button>
+        <button type="button" id="tLum" aria-pressed="true">軸心孔洞</button>
+        <button type="button" id="tReal" aria-pressed="false">真實結構</button>
+        <button type="button" id="rst">重設視角</button>
+      </div>
+      <dl class="kv stats" id="kv"></dl>
+      <div id="verdict"></div>
+      <div id="regWrap"></div>
+      <p class="howto" id="srcNote"></p>
+    </section>
+  </div>
+</main>
+<script type="module" src="nhelix.js"></script>
+</body>
+</html>
