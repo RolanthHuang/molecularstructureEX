@@ -4,6 +4,10 @@
 
 Bilingual (繁體中文 / English via `?lang=en`) interactive 3D gallery of molecular structures, built with Three.js. Every page is a self-contained static exhibit: open `index.html` (or serve the repo root with any static server / GitHub Pages).
 
+[![Molecular Structure Exhibition — MS2 virus capsid, fully assembled (180 protein chains)](molecular-preview.jpg)](https://rolanthhuang.github.io/molecularstructureEX/virus.html?lang=en)
+
+*MS2 virus capsid · PDB 2MS2 · 180 coat protein chains assembled through icosahedral symmetry.*
+
 ## Exhibits (15 pages)
 | Page | Topic |
 |---|---|
